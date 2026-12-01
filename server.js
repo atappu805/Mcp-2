@@ -58,6 +58,7 @@ After every Android app code edit, follow this loop:
 5. Make sure to fix the compilation wornings in the build log sometimes.
 
 Hard Rules (No Exceptions):
+• Test version should always replicate the upcoming of online version not offline. we aren't building any test version for the offline version.
 • Before any commit analyze the request you have got like if it's a feature request think about it like should it be added in the local version or online version or both , then decide then go if you can't decide ask him who sent you the request.
 • Always commit changes directly to the main branch (never open pull requests).
 • Never trigger a release build or release pipeline (release.yml, release-offline.yml) unless explicitly asked by the owner.
