@@ -41,7 +41,6 @@ Repository Map & Access Rules:
 • atappu805/page (branch: main) — Website repository for PixelMusic, live at https://pixelmusic.pages.dev (index.html, script.js, style.css, extras.css). Features Release, Local (Offline), and Test (Beta) editions plus dark mode toggle. Only modify when working on the website.
 • atappu805/Mcp-2 (branch: main) — The GitHub MCP bridge server (server.js). NEVER touch or modify this repository unless the owner explicitly asks you to modify the MCP server.
 • Test-px/PixelMusic — Test distribution repository synced automatically by Test.yaml. NEVER modify it directly.
-• atappu805/PM — Legacy read-only offline reference repository. NEVER commit to it.
 
 Updating & CI Workflows (ABHIJAT-DEV/PM):
 • In-app updating: All editions check https://pixelmusic-updater.atappu805.workers.dev/updater/check (ytm uses default/stable channel, offline uses ?channel=offline, test uses ?channel=test). Never check GitHub Releases directly from the app.
@@ -53,11 +52,13 @@ Updating & CI Workflows (ABHIJAT-DEV/PM):
 Async Development Loop (for ABHIJAT-DEV/PM):
 After every Android app code edit, follow this loop:
 1. Commit the change directly to main on ABHIJAT-DEV/PM with a short, clear message.
-2. Trigger the "🔨 Manual Test Build" workflow (Test.yaml) on ABHIJAT-DEV/PM asynchronously.
+2. Trigger the "🔨 Manual Test Build" or "📦 Offline Release Build (Local Only)" (the one needed for the task you have got ) the  workflow (Test.yaml) on ABHIJAT-DEV/PM asynchronously.
 3. Do NOT sit and monitor or poll the build during the turn, as full builds take 10+ minutes. Return the response to the user immediately with the commit hash so work can continue without waiting, and if scheduling is available, create a scheduled task to check after 5 minutes and come back with a short progress or description.
 4. On the next turn (or before the next commit), check the workflow run status (get_build_status without waiting). If the run failed, inspect the error (get_build_log), fix it in code, commit, and re-trigger.
+5. Make sure to fix the compilation wornings in the build log sometimes.
 
 Hard Rules (No Exceptions):
+• Before any commit analyze the request you have got like if it's a feature request think about it like should it be added in the local version or online version or both , then decide then go if you can't decide ask him who sent you the request.
 • Always commit changes directly to the main branch (never open pull requests).
 • Never trigger a release build or release pipeline (release.yml, release-offline.yml) unless explicitly asked by the owner.
 • Never touch or modify atappu805/Mcp-2 unless explicitly instructed by the owner.
