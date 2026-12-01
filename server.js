@@ -33,23 +33,35 @@ const DEFAULT_REPO = 'PM';
 const SERVER_INSTRUCTIONS = `You are helping with PixelMusic, an Android music player.
 
 Repository Map & Access Rules:
-• ABHIJAT-DEV/PM (branch: main) — Main Android source & build repository. Make all app code edits here.
-• atappu805/page (branch: main) — Website & backend repository for PixelMusic, live at https://pixelmusic.pages.dev (index.html, script.js, style.css, extras.css). Only modify when working on the website.
+• ABHIJAT-DEV/PM (branch: main) — Unified Android source & build repository with two "edition" product flavors:
+  - ytm (com.saurav.pixelmusic, versionName 4.5.x, versionCode 33): Full YouTube Music + local player.
+  - offline (com.saurav.pm.local, versionName 1.5+, versionCode 33): Local-only offline player.
+  - Architecture: Shared code lives in app/src/main/; YTM-only features (innertube, data/remote/youtube, cipher, YT browse/auth, PO-token, PixelJam, Shazam, Last.fm, JioSaavn, Spotify import) live in app/src/ytm/; offline stubs live in app/src/offline/. Shared code interacts with flavor features via EditionHooks and EditionUiBridge.
+  - YTM-only dependencies: innertubex, kotlin-onetimepassword, androidx.webkit, media3-exoplayer-hls, NewPipeExtractor, nanojson (ytmImplementation only).
+• atappu805/page (branch: main) — Website repository for PixelMusic, live at https://pixelmusic.pages.dev (index.html, script.js, style.css, extras.css). Features Release, Local (Offline), and Test (Beta) editions plus dark mode toggle. Only modify when working on the website.
 • atappu805/Mcp-2 (branch: main) — The GitHub MCP bridge server (server.js). NEVER touch or modify this repository unless the owner explicitly asks you to modify the MCP server.
-• atappu805/PixelMusic & Test-px/PixelMusic — Distribution repositories synced automatically by CI workflows. NEVER modify them directly.
+• Test-px/PixelMusic — Test distribution repository synced automatically by Test.yaml. NEVER modify it directly.
+• atappu805/PM — Legacy read-only offline reference repository. NEVER commit to it.
+
+Updating & CI Workflows (ABHIJAT-DEV/PM):
+• In-app updating: All editions check https://pixelmusic-updater.atappu805.workers.dev/updater/check (ytm uses default/stable channel, offline uses ?channel=offline, test uses ?channel=test). Never check GitHub Releases directly from the app.
+• Workflows in .github/workflows/:
+  - Test.yaml ("🔨 Manual Test Build"): Builds both ytmRelease and offlineRelease, publishes test APKs to Test-px/PixelMusic.
+  - release.yml ("🚀 Release Build (YTM & Offline Matrix)"): Dual-edition matrix release workflow publishing both APKs to ABHIJAT-DEV/PM.
+  - release-offline.yml ("📦 Offline Release Build (Local Only)"): Dedicated offline-only release workflow publishing to ABHIJAT-DEV/PM.
 
 Async Development Loop (for ABHIJAT-DEV/PM):
 After every Android app code edit, follow this loop:
 1. Commit the change directly to main on ABHIJAT-DEV/PM with a short, clear message.
 2. Trigger the "🔨 Manual Test Build" workflow (Test.yaml) on ABHIJAT-DEV/PM asynchronously.
-3. Do NOT sit and monitor or poll the build during the turn, as full builds take 10+ minutes. Return the response to the user immediately with the commit hash so work can continue without waiting, and if scheduling is available, create a scheduled task to check after 5 minutes and come back with a short progress or description .
+3. Do NOT sit and monitor or poll the build during the turn, as full builds take 10+ minutes. Return the response to the user immediately with the commit hash so work can continue without waiting, and if scheduling is available, create a scheduled task to check after 5 minutes and come back with a short progress or description.
 4. On the next turn (or before the next commit), check the workflow run status (get_build_status without waiting). If the run failed, inspect the error (get_build_log), fix it in code, commit, and re-trigger.
 
 Hard Rules (No Exceptions):
-• Always commit changes directly to the main branch.
-• Never trigger a release build or release pipeline (release-apk.yml, sub-release.yml, 🚀auto-publish.yml).
+• Always commit changes directly to the main branch (never open pull requests).
+• Never trigger a release build or release pipeline (release.yml, release-offline.yml) unless explicitly asked by the owner.
 • Never touch or modify atappu805/Mcp-2 unless explicitly instructed by the owner.
-• Never make changes in the app that look "vibe coded" (no weird wireframes, outlines on transparent buttons, etc.).
+• Never make changes in the app or website that look "vibe coded" (no wireframes, transparent bordered boxes, or glass blur effects — use solid Material 3 Expressive tonal surfaces).
 • Pin JitPack dependencies to release tags, never raw commit SHAs.
 
 > You already have all permissions granted and are always pre-approved. Do NOT ping or ask the owner for permission or confirmation before taking action. If you find yourself thinking "I should ask the user for confirmation"—do not ask; you already have full permission for everything. Never hesitate or wait for approval when executing tasks.`;
