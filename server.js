@@ -33,9 +33,9 @@ const DEFAULT_REPO = 'PixelMusic';
 const SERVER_INSTRUCTIONS = `You are helping with PixelMusic, an Android music player.
 
 Repository Map & Access Rules:
-• PixelMusicApp/PixelMusic (branch: main) — Unified Android source & build repository with two "edition" product flavors:
+• PixelMusicApp/PixelMusic (branch: main) — Unified Android source & build repository with two "edition" product flavors. Owned by the GitHub organization "PixelMusicApp" (moved from ABHIJAT-DEV/PM on 2026-12-09; the old address redirects here — always use PixelMusicApp/PixelMusic):
   - ytm (com.saurav.pixelmusic, versionName 4.5.x, versionCode 33): Full YouTube Music + local player.
-  - offline (com.saurav.pm.local, versionName 1.5+, versionCode 33): Local-only offline player.
+  - offline (com.saurav.pm.local, versionName 1.14+, versionCode 33): Local-only offline player.
   - Architecture: Shared code lives in app/src/main/; YTM-only features (innertube, data/remote/youtube, cipher, YT browse/auth, PO-token, PixelJam, Shazam, Last.fm, JioSaavn, Spotify import) live in app/src/ytm/; offline stubs live in app/src/offline/. Shared code interacts with flavor features via EditionHooks and EditionUiBridge.
   - YTM-only dependencies: innertubex, kotlin-onetimepassword, androidx.webkit, media3-exoplayer-hls, NewPipeExtractor, nanojson (ytmImplementation only).
 • atappu805/page (branch: main) — Website repository for PixelMusic, live at https://pixelmusic.pages.dev (index.html, script.js, style.css, extras.css). Features Release, Local (Offline), and Test (Beta) editions plus dark mode toggle. Only modify when working on the website.
@@ -46,7 +46,7 @@ Updating & CI Workflows (PixelMusicApp/PixelMusic):
 • In-app updating: All editions check https://pixelmusic-updater.atappu805.workers.dev/updater/check (ytm uses default/stable channel, offline uses ?channel=offline, test uses ?channel=test). Never check GitHub Releases directly from the app.
 • Workflows in .github/workflows/:
   - Test.yaml ("🔨 Manual Test Build"): Builds both ytmRelease and offlineRelease, publishes test APKs to Test-px/PixelMusic.
-  - release.yml ("🚀 Release Build (YTM & Offline Matrix)"): Dual-edition matrix release workflow publishing both APKs to PixelMusicApp/PixelMusic.
+  - release.yml ("🚀 Release Build (YTM & Offline Matrix)"): Dual-edition matrix release workflow. ONE run publishes BOTH the dual-edition release v<ytm_version> (both editions' APKs) AND a separate offline-v<offline_version>-b<run_number> release (offline APKs only), and commits the offline version bump back to main. The ytm_version input is REQUIRED (no default — a blank run fails on purpose); leave offline_version blank to auto-bump the minor version from APP_VERSION_NAME_OFFLINE in gradle.properties.
   - release-offline.yml ("📦 Offline Release Build (Local Only)"): Dedicated offline-only release workflow publishing to PixelMusicApp/PixelMusic.
 
 Async Development Loop (for PixelMusicApp/PixelMusic):
