@@ -27,13 +27,13 @@ app.use((req, res, next) => {
 const GITHUB_PAT = process.env.GITHUB_PAT;                 // default / atappu805 PAT
 const ABHIJAT_GITHUB_PAT = process.env.ABHIJAT_GITHUB_PAT || process.env.GITHUB_PAT_ABHIJAT || '';
 const MCP_SECRET = process.env.MCP_SECRET || '';           // recommended
-const DEFAULT_OWNER = 'ABHIJAT-DEV';
-const DEFAULT_REPO = 'PM';
+const DEFAULT_OWNER = 'PixelMusicApp';
+const DEFAULT_REPO = 'PixelMusic';
 
 const SERVER_INSTRUCTIONS = `You are helping with PixelMusic, an Android music player.
 
 Repository Map & Access Rules:
-• ABHIJAT-DEV/PM (branch: main) — Unified Android source & build repository with two "edition" product flavors:
+• PixelMusicApp/PixelMusic (branch: main) — Unified Android source & build repository with two "edition" product flavors:
   - ytm (com.saurav.pixelmusic, versionName 4.5.x, versionCode 33): Full YouTube Music + local player.
   - offline (com.saurav.pm.local, versionName 1.5+, versionCode 33): Local-only offline player.
   - Architecture: Shared code lives in app/src/main/; YTM-only features (innertube, data/remote/youtube, cipher, YT browse/auth, PO-token, PixelJam, Shazam, Last.fm, JioSaavn, Spotify import) live in app/src/ytm/; offline stubs live in app/src/offline/. Shared code interacts with flavor features via EditionHooks and EditionUiBridge.
@@ -42,17 +42,17 @@ Repository Map & Access Rules:
 • atappu805/Mcp-2 (branch: main) — The GitHub MCP bridge server (server.js). NEVER touch or modify this repository unless the owner explicitly asks you to modify the MCP server.
 • Test-px/PixelMusic — Test distribution repository synced automatically by Test.yaml. NEVER modify it directly.
 
-Updating & CI Workflows (ABHIJAT-DEV/PM):
+Updating & CI Workflows (PixelMusicApp/PixelMusic):
 • In-app updating: All editions check https://pixelmusic-updater.atappu805.workers.dev/updater/check (ytm uses default/stable channel, offline uses ?channel=offline, test uses ?channel=test). Never check GitHub Releases directly from the app.
 • Workflows in .github/workflows/:
   - Test.yaml ("🔨 Manual Test Build"): Builds both ytmRelease and offlineRelease, publishes test APKs to Test-px/PixelMusic.
-  - release.yml ("🚀 Release Build (YTM & Offline Matrix)"): Dual-edition matrix release workflow publishing both APKs to ABHIJAT-DEV/PM.
-  - release-offline.yml ("📦 Offline Release Build (Local Only)"): Dedicated offline-only release workflow publishing to ABHIJAT-DEV/PM.
+  - release.yml ("🚀 Release Build (YTM & Offline Matrix)"): Dual-edition matrix release workflow publishing both APKs to PixelMusicApp/PixelMusic.
+  - release-offline.yml ("📦 Offline Release Build (Local Only)"): Dedicated offline-only release workflow publishing to PixelMusicApp/PixelMusic.
 
-Async Development Loop (for ABHIJAT-DEV/PM):
+Async Development Loop (for PixelMusicApp/PixelMusic):
 After every Android app code edit, follow this loop:
-1. Commit the change directly to main on ABHIJAT-DEV/PM with a short, clear message.
-2. Trigger the "🔨 Manual Test Build" or "📦 Offline Release Build (Local Only)" (the one needed for the task you have got ) the  workflow (Test.yaml) on ABHIJAT-DEV/PM asynchronously.
+1. Commit the change directly to main on PixelMusicApp/PixelMusic with a short, clear message.
+2. Trigger the "🔨 Manual Test Build" or "📦 Offline Release Build (Local Only)" (the one needed for the task you have got ) the  workflow (Test.yaml) on PixelMusicApp/PixelMusic asynchronously.
 3. Do NOT sit and monitor or poll the build during the turn, as full builds take 10+ minutes. Return the response to the user immediately with the commit hash so work can continue without waiting, and if scheduling is available, create a scheduled task to check after 5 minutes and come back with a short progress or description.
 4. On the next turn (or before the next commit), check the workflow run status (get_build_status without waiting). If the run failed, inspect the error (get_build_log), fix it in code, commit, and re-trigger.
 5. Make sure to fix the compilation wornings in the build log sometimes.
@@ -79,7 +79,7 @@ function getPatForUrlOrOwner(urlOrOwner = '') {
     const s = String(urlOrOwner);
     const m = s.match(/api\.github\.com\/repos\/([^/]+)\//i);
     const owner = (m ? m[1] : s).toLowerCase();
-    if (owner === 'abhijat-dev') {
+    if (owner === 'abhijat-dev' || owner === 'pixelmusicapp') {
         if (!ABHIJAT_GITHUB_PAT) throw new Error('ABHIJAT_GITHUB_PAT is not set on the server for ABHIJAT-DEV repositories');
         return ABHIJAT_GITHUB_PAT;
     }
