@@ -1,0 +1,27 @@
+name: Build Grain Demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build debug APK
+        working-directory: grain-demo
+        run: gradle :app:assembleDebug --stacktrace
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find grain-demo/app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" grain-dissolve-demo.apk
+          gh release create grain-demo-build grain-dissolve-demo.apk --repo ${{ github.repository }} --title 'Grain dissolve demo' --notes 'White grain particle dissolve demo' || gh release upload grain-demo-build grain-dissolve-demo.apk --repo ${{ github.repository }} --clobber
