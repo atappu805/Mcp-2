@@ -15,13 +15,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: grain-demo
-        run: gradle :app:assembleDebug --stacktrace
+        run: gradle :app:assembleRelease --stacktrace
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(find grain-demo/app/build/outputs/apk -name '*.apk' | head -1)
-          cp "$APK" grain-dissolve-demo.apk
-          gh release create grain-demo-build grain-dissolve-demo.apk --repo ${{ github.repository }} --title 'Grain dissolve demo' --notes 'White grain particle dissolve demo' || gh release upload grain-demo-build grain-dissolve-demo.apk --repo ${{ github.repository }} --clobber
+          ls -lh "$APK"
+          cp "$APK" gemini-energy-glow.apk
+          gh release create gemini-glow-build gemini-energy-glow.apk --repo ${{ github.repository }} --title 'Gemini energy glow' --notes 'Exact AGSL implementation, tiny app' || gh release upload gemini-glow-build gemini-energy-glow.apk --repo ${{ github.repository }} --clobber
